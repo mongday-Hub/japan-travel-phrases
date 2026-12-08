@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FF6B9D">
+  <title>เที่ยวญี่ปุ่น พูดได้ 1,000 ประโยค</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Kosugi+Maru&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-deco" aria-hidden="true">
+    <span>🌸</span><span>☁️</span><span>🗻</span><span>⛩️</span><span>🍡</span><span>🌸</span>
+  </div>
+
+  <header class="topbar">
+    <a href="#/" class="brand">
+      <span class="logo">🐱</span>
+      <span><b>เที่ยวญี่ปุ่น</b><small>พูดได้ 1,000 ประโยค</small></span>
+    </a>
+    <nav class="tabs">
+      <a href="#/" data-tab="home">🏠<span>หน้าแรก</span></a>
+      <a href="#/fav" data-tab="fav">⭐<span>ที่ชอบ</span></a>
+      <button id="btnRandom" type="button">🎲<span>สุ่ม</span></button>
+      <button id="btnSpeed" type="button">🐇<span>ปกติ</span></button>
+      <button id="btnRead" type="button">👀<span>คำอ่าน</span></button>
+      <button id="btnInstall" type="button" hidden>📲<span>ติดตั้ง</span></button>
+    </nav>
+  </header>
+
+  <main id="app"></main>
+  <div id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // ปุ่ม "ติดตั้ง" จะแสดงเมื่อเบราว์เซอร์พร้อมให้ติดตั้งเป็นแอป
+    let installEvent = null;
+    const btnInstall = document.getElementById('btnInstall');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      installEvent = e;
+      btnInstall.hidden = false;
+    });
+    btnInstall.onclick = async () => {
+      if (!installEvent) return;
+      installEvent.prompt();
+      await installEvent.userChoice;
+      installEvent = null;
+      btnInstall.hidden = true;
+    };
+    window.addEventListener('appinstalled', () => toast('🎉 ติดตั้งแอปเรียบร้อย!'));
+  </script>
+</body>
+</html>
