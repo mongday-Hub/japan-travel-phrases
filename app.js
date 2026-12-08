@@ -1,4 +1,4 @@
-/* ===== app.js ===== */
+/* ===== app.js (อัปเดตระบบฝึกพูดคะแนน 1-10) ===== */
 const PHRASES = buildPhrases();
 const CAT = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 const BY_CAT = {};
@@ -23,7 +23,7 @@ function save(){
   store.set('showRead', state.showRead);
 }
 
-/* ---------- เสียงอ่านภาษาญี่ปุ่น ---------- */
+/* ---------- เสียงอ่านภาษาญี่ปุ่น (TTS) ---------- */
 let jaVoice = null, warned = false;
 function loadVoices(){
   if (!('speechSynthesis' in window)) return;
@@ -35,7 +35,6 @@ if ('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged 
 async function speak(text){
   text = text.replace(/〜/g, 'なになに');
   const rate = state.slow ? 0.6 : 0.9;
-  // ถ้าเป็น APK ที่ทำด้วย Capacitor ใช้ TTS ของ Android โดยตรง
   const native = window.Capacitor?.Plugins?.TextToSpeech;
   if (native){
     try { await native.stop(); await native.speak({ text, lang:'ja-JP', rate, pitch:1.0, volume:1.0 }); return; }
@@ -49,7 +48,7 @@ async function speak(text){
   speechSynthesis.speak(u);
   if (!jaVoice && !warned){
     warned = true;
-    toast('🔈 ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาญี่ปุ่นในตั้งค่า Text-to-speech ของเครื่อง');
+    toast('🔈 ถ้าไม่มีเสียง ให้ติดตั้งเสียงภาษาญี่ปุ่นในตั้งค่าเครื่อง');
   }
 }
 
@@ -81,6 +80,7 @@ function phraseCard(p, i){
     </div>
     <div class="acts">
       <button class="play" type="button" aria-label="ฟังเสียง">🔊</button>
+      <button class="mic" type="button" aria-label="ฝึกพูด">🎙️</button>
       <button class="fav ${fav ? 'on' : ''}" type="button" aria-label="รายการโปรด">${fav ? '⭐' : '☆'}</button>
     </div>
   </article>`;
@@ -95,7 +95,7 @@ function viewHome(){
     <div class="mascot">🐱<span class="bubble jp">こんにちは！</span></div>
     <div class="hero-info">
       <h1>มาเรียนภาษาญี่ปุ่นกัน! 🎌</h1>
-      <p>แตะที่ประโยคเพื่อฟังเสียง • มี ${total.toLocaleString()} ประโยคสำหรับเที่ยวญี่ปุ่น</p>
+      <p>แตะการ์ดฟังเสียง • แตะปุ่ม 🎙️ เพื่อฝึกพูดให้ได้คะแนน</p>
       <div class="progress big"><i style="width:${pct}%"></i></div>
       <small>ฟังแล้ว ${heard.toLocaleString()} / ${total.toLocaleString()} ประโยค (${pct}%) ${badge(pct)}</small>
     </div>
@@ -134,7 +134,102 @@ function viewFav(){
   <section class="phrase-list">${list.map(phraseCard).join('')}</section>`;
 }
 
-/* ---------- เปลี่ยนหน้า ---------- */
+/* ---------- ระบบฝึกพูด & ให้คะแนน (1-10) ---------- */
+function startPractice(p){
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec){
+    toast('😿 เบราว์เซอร์นี้ไม่รองรับการพูด (แนะนำให้ใช้ Chrome หรือ Safari)');
+    return;
+  }
+
+  // สร้าง Modal รับเสียงพูด
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>🎙️ ฝึกพูดประโยคนี้</h3>
+      <p class="jp" style="font-size:1.4rem;margin:10px 0">${esc(p.jp)}</p>
+      <p class="read">${esc(p.read)}</p>
+      <div class="mic-box listening">👂</div>
+      <p id="micStatus">กำลังฟังเสียง... พูดได้เลย!</p>
+      <button class="modal-btn" id="cancelMic" type="button">ยกเลิก</button>
+    </div>`;
+  document.body.append(overlay);
+
+  const rec = new SpeechRec();
+  rec.lang = 'ja-JP';
+  rec.interimResults = false;
+  rec.maxAlternatives = 3;
+
+  let finished = false;
+  const close = () => { if (!finished) { finished = true; try { rec.stop(); } catch{} overlay.remove(); } };
+
+  overlay.querySelector('#cancelMic').onclick = close;
+
+  rec.onresult = e => {
+    finished = true;
+    const spoken = e.results[0][0].transcript.replace(/[.。、！？\s]/g, '');
+    const target = p.jp.replace(/[.。、！？\s]/g, '');
+    
+    // คำนวณคะแนน 1 - 10
+    let score = 1;
+    if (spoken === target) {
+      score = 10;
+    } else {
+      // เทียบอักษรที่ตรงกัน
+      let matches = 0;
+      for (const char of spoken) {
+        if (target.includes(char)) matches++;
+      }
+      const ratio = matches / target.length;
+      score = Math.min(10, Math.max(1, Math.round(ratio * 9) + (ratio > 0 ? 1 : 0)));
+      if (spoken.length > 0 && score < 2) score = 2; // พูดแล้วได้อย่างน้อย 2
+    }
+
+    showScoreModal(p, spoken, score);
+    overlay.remove();
+  };
+
+  rec.onerror = err => {
+    close();
+    if (err.error !== 'aborted') toast('⚠️ จับเสียงไม่ทัน ลองใหม่อีกครั้งนะ');
+  };
+
+  rec.onend = () => {
+    if (!finished) close();
+  };
+
+  try { rec.start(); }
+  catch { close(); toast('⚠️ ไม่สามารถเปิดไมโครโฟนได้'); }
+}
+
+function showScoreModal(p, spoken, score){
+  let comment = 'พยายามอีกนิดนะ! 💪';
+  if (score >= 9) comment = '✨ สุดยอด! สำเนียงเป๊ะมาก!';
+  else if (score >= 7) comment = '🌟 เก่งมาก ใกล้เคียงแล้ว!';
+  else if (score >= 4) comment = '👍 พอใช้ได้ ลองฟังเสียงต้นฉบับแล้วพูดใหม่อีกทีนะ';
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>📊 ผลการฝึกพูด</h3>
+      <p>ที่คุณพูด: <b class="jp">${esc(spoken || '(ไม่ได้ยินเสียง)')}</b></p>
+      <div class="score-result">${score}<small style="font-size:1.8rem">/10</small></div>
+      <p class="score-comment">${comment}</p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="modal-btn" id="rePlay" type="button">🔊 ฟังเสียง</button>
+        <button class="modal-btn" id="closeModal" type="button" style="background:var(--pink);color:#fff">OK 👍</button>
+      </div>
+    </div>`;
+  document.body.append(overlay);
+
+  overlay.querySelector('#rePlay').onclick = () => speak(p.jp);
+  overlay.querySelector('#closeModal').onclick = () => overlay.remove();
+  overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+}
+
+/* ---------- เปลี่ยนหน้า & ค้นหา ---------- */
 let focusId = null;
 function route(){
   const [, page, arg] = location.hash.split('/');
@@ -166,7 +261,6 @@ function bindSearch(){
   });
 }
 
-/* ---------- การโต้ตอบ ---------- */
 function toast(msg){
   const t = $('#toast');
   t.textContent = msg; t.classList.add('show');
@@ -199,6 +293,10 @@ function handleCard(card, ev){
     toast(on ? '⭐ เก็บไว้ในที่ชอบแล้ว' : 'เอาออกจากที่ชอบแล้ว');
     return;
   }
+  if (ev.target.closest('.mic')){
+    startPractice(p);
+    return;
+  }
   speak(p.jp);
   const r = card.getBoundingClientRect();
   markHeard(p, card, ev.clientX || r.left + 40, ev.clientY || r.top + 20);
@@ -224,7 +322,7 @@ $('#btnSpeed').onclick = () => {
 };
 $('#btnRead').onclick = () => {
   state.showRead = !state.showRead; save(); syncToggles();
-  toast(state.showRead ? '👀 แสดงคำอ่าน' : '🙈 ซ่อนคำอ่าน (แตะการ์ดเพื่อดู)');
+  toast(state.showRead ? '👀 แสดงคำอ่าน' : '🙈 ซ่อนคำอ่าน');
 };
 $('#btnRandom').onclick = () => {
   const p = PHRASES[Math.floor(Math.random() * PHRASES.length)];
@@ -238,7 +336,6 @@ window.addEventListener('hashchange', route);
 syncToggles();
 route();
 
-/* ---------- ใช้งานออฟไลน์ (PWA) ---------- */
 if ('serviceWorker' in navigator && !window.Capacitor){
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  window.addEventListener('load', () => navigator.serviceWorker.update?.());
 }
