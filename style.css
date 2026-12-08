@@ -1,0 +1,145 @@
+:root{
+  --bg:#FFF5E6; --ink:#3D2C4E; --pink:#FF6B9D; --yellow:#FFD23F; --line:#3D2C4E;
+  --radius:22px; --shadow:4px 4px 0 var(--line);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  font-family:'Mali',sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;
+  background-image:radial-gradient(#FFD6E5 1.5px,transparent 1.5px);background-size:22px 22px;
+}
+.jp{font-family:'Kosugi Maru','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif}
+
+/* ลายตกแต่งลอยไปมา */
+.bg-deco span{position:fixed;font-size:2.4rem;opacity:.18;z-index:-1;animation:float 9s ease-in-out infinite}
+.bg-deco span:nth-child(1){top:14%;left:4%}
+.bg-deco span:nth-child(2){top:25%;right:6%;animation-delay:-2s}
+.bg-deco span:nth-child(3){bottom:18%;left:8%;animation-delay:-4s}
+.bg-deco span:nth-child(4){bottom:30%;right:10%;animation-delay:-6s}
+.bg-deco span:nth-child(5){top:55%;left:45%;animation-delay:-3s}
+.bg-deco span:nth-child(6){bottom:6%;right:40%;animation-delay:-5s}
+
+/* ---------- Header ---------- */
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 20px;background:#fff;border-bottom:3px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand .logo{font-size:2rem;background:var(--yellow);border:3px solid var(--line);border-radius:50%;
+  width:52px;height:52px;display:grid;place-items:center;animation:wiggle 3s infinite}
+.brand b{display:block;font-size:1.2rem}
+.brand small{color:var(--pink);font-weight:600}
+.tabs{display:flex;gap:8px}
+.tabs a,.tabs button{font:inherit;font-weight:600;color:inherit;text-decoration:none;cursor:pointer;display:flex;
+  align-items:center;gap:6px;padding:8px 14px;border:3px solid var(--line);border-radius:999px;background:#fff;
+  box-shadow:2px 2px 0 var(--line);transition:.15s}
+.tabs a.active{background:var(--yellow)}
+.tabs a:active,.tabs button:active{transform:translate(2px,2px);box-shadow:none}
+
+main{max-width:1200px;margin:0 auto;padding:20px 20px 40px}
+
+/* ---------- Hero ---------- */
+.hero{display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#FFE3EE,#FFF1C9);
+  border:3px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 24px;margin-bottom:18px}
+.mascot{font-size:4.5rem;position:relative;animation:bounce 2s infinite}
+.bubble{position:absolute;top:-12px;left:70%;font-size:.85rem;background:#fff;border:2px solid var(--line);
+  border-radius:14px;padding:2px 8px;white-space:nowrap}
+.hero h1{margin:0 0 4px;font-size:clamp(1.3rem,3vw,2rem)}
+.hero p{margin:0 0 10px}
+.hero-info{flex:1;width:100%}
+.progress{height:10px;background:#fff;border:2px solid var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;transition:width .5s;
+  background:repeating-linear-gradient(45deg,#7ED957 0 10px,#5CC33A 10px 20px)}
+.progress.big{height:16px;margin-bottom:4px}
+
+/* ---------- Search ---------- */
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--line);border-radius:999px;
+  padding:4px 18px;margin-bottom:20px;box-shadow:var(--shadow);font-size:1.2rem}
+.search input{flex:1;border:0;outline:0;font:inherit;font-size:1.05rem;padding:10px 0;background:transparent;min-width:0}
+.hint{margin:0 0 10px;font-weight:600}
+
+/* ---------- Categories ---------- */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.cat{background:var(--c);border:3px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;
+  text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;
+  transition:transform .15s}
+.cat:hover{transform:translateY(-4px) rotate(-1deg)}
+.cat:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.cat-icon{font-size:3rem;background:#fff;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+  border:3px solid var(--line);margin-bottom:6px}
+.cat b{font-size:1.1rem}
+.cat .count{font-size:.85rem;margin:4px 0 8px;background:#ffffffb0;border-radius:99px;padding:0 10px}
+.cat .progress{width:100%}
+
+/* ---------- Page head ---------- */
+.page-head{display:flex;align-items:center;gap:14px;background:var(--c);border:3px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;margin-bottom:18px}
+.back{font-size:1.4rem;text-decoration:none;background:#fff;border:3px solid var(--line);border-radius:50%;
+  width:48px;height:48px;display:grid;place-items:center;flex:none}
+.big-icon{font-size:2.6rem}
+.page-head h2{margin:0}
+
+/* ---------- Phrase cards ---------- */
+.phrase-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.card{position:relative;display:flex;gap:12px;align-items:flex-start;background:#fff;border:3px solid var(--line);
+  border-left:12px solid var(--c);border-radius:18px;box-shadow:var(--shadow);padding:14px;cursor:pointer;
+  transition:transform .12s;outline:none}
+.card:hover{transform:translateY(-2px)}
+.card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.card:focus-visible{box-shadow:0 0 0 4px var(--pink)}
+.card.heard .num{background:#7ED957}
+.card.speaking{animation:pop .5s}
+.card.flash{animation:flash 1.2s 2}
+.num{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:99px;background:var(--yellow);
+  border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.txt{flex:1;min-width:0}
+.txt p{margin:0}
+.card .jp{font-size:1.35rem;line-height:1.5;word-break:break-word}
+.read{color:#E85D04;font-weight:600;margin:4px 0!important;transition:filter .2s}
+.th{color:#555}
+.acts{display:flex;flex-direction:column;gap:8px}
+.acts button{font-size:1.25rem;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);
+  background:#E0F4FF;cursor:pointer}
+.acts .fav.on{background:var(--yellow)}
+body.hide-read .read{filter:blur(6px)}
+body.hide-read .card:hover .read, body.hide-read .card:focus .read{filter:none}
+
+.empty{text-align:center;padding:40px 10px;font-size:1.15rem}
+.empty .big{font-size:5rem}
+
+/* ---------- Toast & effects ---------- */
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.plus{position:fixed;pointer-events:none;font-weight:700;color:var(--pink);font-size:1.3rem;z-index:60;animation:up 1s forwards}
+
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+@keyframes pop{40%{transform:scale(1.04)}}
+@keyframes flash{50%{background:#FFF1C9}}
+@keyframes bounce{50%{transform:translateY(-8px)}}
+@keyframes float{50%{transform:translateY(-18px) rotate(8deg)}}
+@keyframes wiggle{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(12deg)}}
+
+/* ---------- Tablet ---------- */
+@media (max-width:1024px){
+  .phrase-list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+}
+/* ---------- Mobile ---------- */
+@media (max-width:767px){
+  .topbar{padding:8px 14px}
+  .brand .logo{width:44px;height:44px;font-size:1.6rem}
+  .tabs{position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:#fff;
+    border-top:3px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;z-index:20}
+  .tabs a,.tabs button{flex-direction:column;gap:0;border:0;box-shadow:none;padding:4px 10px;font-size:1.3rem;
+    border-radius:14px;background:transparent}
+  .tabs span{font-size:.7rem}
+  main{padding:14px 12px 100px}
+  .hero{flex-direction:column;text-align:center;padding:16px}
+  .mascot{font-size:3.5rem}
+  .cat-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .cat{padding:12px}
+  .cat-icon{width:60px;height:60px;font-size:2.2rem}
+  .phrase-list{grid-template-columns:1fr}
+  .card .jp{font-size:1.2rem}
+  #toast{bottom:100px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
