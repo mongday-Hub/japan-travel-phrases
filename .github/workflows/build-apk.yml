@@ -1,0 +1,52 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ดึงโค้ด
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: เตรียมไฟล์เว็บ
+        run: |
+          mkdir -p www
+          cp index.html style.css data.js app.js manifest.json sw.js icon.svg www/
+
+      - name: สร้างโปรเจกต์ Android ด้วย Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/text-to-speech
+          npx cap init "เที่ยวญี่ปุ่น" com.nihongo.travel --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: ตั้งชื่อไฟล์ APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk nihongo-travel.apk
+
+      - name: แนบ APK ไว้ในหน้า Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: APK รุ่นที่ ${{ github.run_number }}
+          files: nihongo-travel.apk
