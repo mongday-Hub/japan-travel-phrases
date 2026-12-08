@@ -143,3 +143,15 @@ body.hide-read .card:hover .read, body.hide-read .card:focus .read{filter:none}
   #toast{bottom:100px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* ===== Modal ฝึกพูด ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:grid;place-items:center;z-index:100;padding:20px;animation:fadeIn .2s}
+.modal{background:#fff;border:3px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;width:100%;max-width:400px;text-align:center}
+.modal h3{margin:0 0 10px;font-size:1.4rem}
+.mic-box{font-size:4rem;margin:10px 0;animation:bounce 1.5s infinite}
+.mic-box.listening{animation:pulse .8s infinite alternate}
+.score-result{font-size:3.5rem;font-weight:700;color:var(--pink);margin:10px 0}
+.score-comment{font-size:1.1rem;margin-bottom:20px}
+.modal-btn{font:inherit;font-weight:700;background:var(--yellow);border:3px solid var(--line);border-radius:999px;padding:10px 24px;cursor:pointer;box-shadow:2px 2px 0 var(--line)}
+.modal-btn:active{transform:translate(2px,2px);box-shadow:none}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.2)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
