@@ -1,4 +1,4 @@
-const CACHE = 'nihongo-v3';   // เพิ่มเลขทุกครั้งที่แก้ไฟล์
+const CACHE = 'nihongo-v4';   // เพิ่มเลขทุกครั้งที่แก้ไฟล์
 const ASSETS = ['./', './index.html', './style.css', './data.js', './app.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
