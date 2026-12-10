@@ -15,29 +15,41 @@ const state = {
   heard: new Set(store.get('heard', [])),
   slow: store.get('slow', false),
   showRead: store.get('showRead', true),
+  voiceGender: store.get('voiceGender', 'female'),
 };
 function save(){
   store.set('favs', [...state.favs]);
   store.set('heard', [...state.heard]);
   store.set('slow', state.slow);
   store.set('showRead', state.showRead);
+  store.set('voiceGender', state.voiceGender);
 }
 
 /* ---------- เสียงอ่านภาษาญี่ปุ่น (TTS) ---------- */
-let jaVoice = null, warned = false;
+let jaVoice = null, jaVoices = [], warned = false;
+const voiceGenderHints = {
+  male: /\b(male|man|boy)\b|ichiro|hattori|takumi|keita|otoya|ryo/i,
+  female: /\b(female|woman|girl)\b|kyoko|haruka|nanami|sayaka|sakura|mizuki|yukari/i,
+};
+function voiceMatchesGender(voice){
+  return voiceGenderHints[state.voiceGender].test(voice.name);
+}
 function loadVoices(){
   if (!('speechSynthesis' in window)) return;
-  const vs = speechSynthesis.getVoices();
-  jaVoice = vs.find(v => /^ja[-_]JP$/i.test(v.lang)) || vs.find(v => /^ja/i.test(v.lang)) || null;
+  jaVoices = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang));
+  const exact = jaVoices.filter(v => /^ja[-_]JP$/i.test(v.lang));
+  const candidates = exact.length ? exact : jaVoices;
+  jaVoice = candidates.find(voiceMatchesGender) || candidates[0] || null;
 }
 if ('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
 async function speak(text){
   text = text.replace(/〜/g, 'なになに');
   const rate = state.slow ? 0.6 : 0.9;
+  const genderPitch = state.voiceGender === 'male' ? 0.85 : 1.15;
   const native = window.Capacitor?.Plugins?.TextToSpeech;
   if (native){
-    try { await native.stop(); await native.speak({ text, lang:'ja-JP', rate, pitch:1.0, volume:1.0 }); return; }
+    try { await native.stop(); await native.speak({ text, lang:'ja-JP', rate, pitch:genderPitch, volume:1.0 }); return; }
     catch (e){ console.warn(e); }
   }
   if (!('speechSynthesis' in window)){ toast('😿 อุปกรณ์นี้ไม่รองรับการอ่านออกเสียง'); return; }
@@ -45,6 +57,8 @@ async function speak(text){
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'ja-JP'; u.rate = rate;
   if (jaVoice) u.voice = jaVoice;
+  // ถ้าอุปกรณ์ไม่มีเสียงที่ระบุเพศไว้ จะปรับระดับเสียงให้ใกล้เคียงแทน
+  u.pitch = jaVoices.some(voiceMatchesGender) ? 1 : genderPitch;
   speechSynthesis.speak(u);
   if (!jaVoice && !warned){
     warned = true;
@@ -206,7 +220,7 @@ function startPractice(p){
 function showScoreModal(p, spoken, score){
   let comment = 'พยายามอีกนิดนะ! 💪';
   if (score >= 9) comment = '✨ สุดยอด! สำเนียงเป๊ะมาก!';
-  else if (score >= 7) comment = '🌟 เก่งมาก ใกล้เคียงแล้ว!';
+  else if (score >= 7) comment = '🌟 เก่งมาก ใกล้เค���ยงแล้ว!';
   else if (score >= 4) comment = '👍 พอใช้ได้ ลองฟังเสียงต้นฉบับแล้วพูดใหม่อีกทีนะ';
 
   const overlay = document.createElement('div');
@@ -314,6 +328,7 @@ $('#app').addEventListener('keydown', e => {
 function syncToggles(){
   $('#btnSpeed').innerHTML = state.slow ? '🐢<span>ช้า</span>' : '🐇<span>ปกติ</span>';
   $('#btnRead').innerHTML  = state.showRead ? '👀<span>คำอ่าน</span>' : '🙈<span>ซ่อนอ่าน</span>';
+  $('#btnVoice').innerHTML = state.voiceGender === 'male' ? '👨<span>ผู้ชาย</span>' : '👩<span>ผู้หญิง</span>';
   document.body.classList.toggle('hide-read', !state.showRead);
 }
 $('#btnSpeed').onclick = () => {
@@ -323,6 +338,11 @@ $('#btnSpeed').onclick = () => {
 $('#btnRead').onclick = () => {
   state.showRead = !state.showRead; save(); syncToggles();
   toast(state.showRead ? '👀 แสดงคำอ่าน' : '🙈 ซ่อนคำอ่าน');
+};
+$('#btnVoice').onclick = () => {
+  state.voiceGender = state.voiceGender === 'male' ? 'female' : 'male';
+  save(); loadVoices(); syncToggles();
+  toast(state.voiceGender === 'male' ? '👨 เลือกเสียงผู้ชายแล้ว' : '👩 เลือกเสียงผู้หญิงแล้ว');
 };
 $('#btnRandom').onclick = () => {
   const p = PHRASES[Math.floor(Math.random() * PHRASES.length)];
